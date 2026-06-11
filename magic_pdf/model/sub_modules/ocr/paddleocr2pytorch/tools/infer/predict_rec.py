@@ -79,13 +79,17 @@ class TextRecognizer(BaseOCRV20):
         self.yaml_path = args.rec_yaml_path
 
         network_config = utility.get_arch_config(self.weights_path)
+        
         weights = self.read_pytorch_weights(self.weights_path)
-
-        self.out_channels = self.get_out_channels(weights)
+        
+        weights.pop("head.ctc_head.fc.weight", None)
+        weights.pop("head.ctc_head.fc.bias", None)
+        
+        self.out_channels =  438
         if self.rec_algorithm == 'NRTR':
-            self.out_channels = list(weights.values())[-1].numpy().shape[0]
+            self.out_channels = 438
         elif self.rec_algorithm == 'SAR':
-            self.out_channels = list(weights.values())[-3].numpy().shape[0]
+            self.out_channels =  438
 
         kwargs['out_channels'] = self.out_channels
         super(TextRecognizer, self).__init__(network_config, **kwargs)
